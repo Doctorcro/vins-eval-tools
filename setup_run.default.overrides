@@ -1,0 +1,3 @@
+# VINS-Fusion stock defaults; use with: SETUP_OVERRIDES=<this file> setup_run.sh ...
+max_cnt: 150    # VINS-Fusion stock default
+min_dist: 30    # VINS-Fusion stock default
