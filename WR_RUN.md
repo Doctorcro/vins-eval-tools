@@ -1,20 +1,27 @@
-# Real-world (wr_exp) run — U7 commands adapted for the ZED2i bags
+# Real-world (wr_exp) run
+
+The same commands work for every dataset: only the setup line and the run name change.
+Other datasets, or data in another folder: see `datasets/TEMPLATE.conf`.
 
 Data: `~/Documents/wr_exp/bag/caseN.bag` (N = 1..9), ground truth `~/Documents/wr_exp/groundtruth/groundtruth_caseN_raw.csv` (RTK GPS).
-Differences from handbook U7 are marked **(WR)**. Bags are 6–8 min long, so at ~0.45× real-time expect 15+ min per run.
+Bags are 6–8 min long, so at ~0.45× real-time expect 15+ min per run.
 
-## Setup (once, any terminal) **(WR)**
+## Setup (once, any terminal)
 ```bash
-~/omniglue_ws_test/scripts/setup_run_wr.sh WR_case1_val 1
+~/omniglue_ws_test/scripts/setup_run.sh
 ```
-All checks must show `[OK]`. `gt_info.txt` in the run folder shows the GPS quality (RTK fixed / float).
+It asks for the dataset (`wr`), a run name (`WR_case1_val`) and the sequence (`case1`, from a list).
+Use exactly the same run name, including capital letters, in the commands below.
+Without questions: `setup_run.sh wr WR_case1_val case1`.
+
+All checks must show `[OK]`. For wr, `gt_info.txt` in the run folder shows the GPS quality (RTK fixed / float).
 
 ## Terminal 1: roscore
 ```bash
 source /opt/ros/noetic/setup.bash && roscore
 ```
 
-## Terminal 2: OmniGlue-VINS **(WR: config is $CFG)**
+## Terminal 2: OmniGlue-VINS
 ```bash
 source ~/omniglue_ws_test/results/WR_case1_val/run.env
 source ~/omniglue_ws_test/devel/setup.bash
@@ -28,7 +35,7 @@ rosrun vins vins_node $CFG 2>&1 | tee $R/logs/vins.log
 source ~/omniglue_ws_test/devel/setup.bash && roslaunch vins vins_rviz.launch
 ```
 
-## Terminal 5: recorder — start before Terminal 4 **(WR: IMU topic)**
+## Terminal 5: recorder — start before Terminal 4
 ```bash
 source ~/omniglue_ws_test/results/WR_case1_val/run.env
 source /opt/ros/noetic/setup.bash
@@ -39,12 +46,12 @@ rosbag record -O $R/logs/timing.bag /vins_estimator/odometry $IMU_TOPIC
 ```bash
 source ~/omniglue_ws_test/results/WR_case1_val/run.env
 source /opt/ros/noetic/setup.bash
-date +%s.%N > $R/logs/play_start && rosbag play $BAG && date +%s.%N > $R/logs/play_end
+date +%s.%N > $R/logs/play_start && rosbag play "$BAG" && date +%s.%N > $R/logs/play_end
 ```
 To stop: wait until `logs/vins.log` stops growing (VINS still catching up after the bag ends),
 then Ctrl+C in Terminal 5 first, then Terminals 2 and 1.
 
-## Validation **(WR: --position-only, latency_wr.py)**
+## Validation
 ```bash
 source ~/omniglue_ws_test/results/WR_case1_val/run.env
 cd $R
@@ -53,9 +60,9 @@ S=~/omniglue_ws_test/scripts
 
 grep -a -c "ONNX model" logs/vins.log
 python3 $S/to_tum.py vio vio.csv est.tum
-python3 $S/plot_results.py gt.tum est.tum plots --title "$NAME" --position-only
-evo_ape tum gt.tum est.tum -a --t_max_diff 0.02
-python3 $S/latency_wr.py logs/timing.bag plots --title "$NAME"
+python3 $S/plot_results.py gt.tum est.tum plots --title "$NAME" $PLOT_FLAGS
+evo_ape tum gt.tum est.tum -a $EVO_FLAGS
+python3 $S/latency_wr.py logs/timing.bag plots --title "$NAME" --imu $IMU_TOPIC
 ```
 
 ## Reading the results
