@@ -1,2 +1,8 @@
 # private data folders of this computer (see datasets/TEMPLATE.conf)
 /local.conf
+
+# only for the OmniGlue workspace, not part of these tools
+/sync_export.sh
+
+__pycache__/
+*.pyc
