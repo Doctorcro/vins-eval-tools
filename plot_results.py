@@ -37,7 +37,7 @@ def main():
     est = file_interface.read_tum_trajectory_file(a.est)
     gt_span = (gt.timestamps[0], gt.timestamps[-1])
     est_span = (est.timestamps[0], est.timestamps[-1])
-    gt_s, est_s = sync.associate_trajectories(gt, est, max_diff=0.02)
+    gt_s, est_s = sync.associate_trajectories(gt, est, max_diff=0.1)
     est_s.align(gt_s, correct_scale=False)
 
     err = np.linalg.norm(gt_s.positions_xyz - est_s.positions_xyz, axis=1)
